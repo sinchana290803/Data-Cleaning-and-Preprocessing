@@ -1,0 +1,42 @@
+import pandas as pd
+import numpy as np
+df = pd.DataFrame({
+    'age': [25, 30, np.nan, 40, 25],
+    'gender': ['M', 'F', 'f', 'Male', np.nan],
+    'income': [50000, np.nan, 75000, 90000, 50000],
+    'date': ['2022-01-01', '2022/02/01', np.nan, '01-03-2022', '2022-01-01']
+})
+
+print("Original Shape:", df.shape)
+print("Missing Values Before Treatment:\n", df.isnull().sum())
+for col in df.columns:
+    if df[col].dtype == 'object': 
+        df[col].fillna(df[col].mode()[0], inplace=True)
+    else:  # numeric
+        df[col].fillna(df[col].median(), inplace=True)
+
+print("\nMissing Values After Treatment:\n", df.isnull().sum())
+before = df.shape[0]
+df.drop_duplicates(inplace=True)
+after = df.shape[0]
+print(f"\nRemoved {before - after} duplicate rows")
+if 'gender' in df.columns:
+    df['gender'] = df['gender'].str.lower().replace({'m':'male', 'f':'female'})
+if 'date' in df.columns:
+    df['date'] = pd.to_datetime(df['date'], errors='coerce')
+
+if 'date_added' in df.columns:
+    df['date_added'] = pd.to_datetime(df['date_added'], errors='coerce')
+df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+if 'age' in df.columns:
+    df['age'] = pd.to_numeric(df['age'], errors='coerce').fillna(df['age'].median()).astype(int)
+df.to_csv("cleaned_dataset.csv", index=False)
+print("\nCleaned dataset saved as 'cleaned_dataset.csv'")
+print("Final Shape:", df.shape)
+summary = {
+    "final_rows": df.shape[0],
+    "final_columns": df.shape[1],
+    "duplicates_removed": before - after,
+    "missing_values_after_cleaning": df.isnull().sum().sum()
+}
+print("\nSummary of Cleaning:\n", summary)
